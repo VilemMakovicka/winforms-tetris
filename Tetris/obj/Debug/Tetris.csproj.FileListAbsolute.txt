@@ -1,0 +1,10 @@
+C:\Users\Vilém\source\repos\Tetris\Tetris\bin\Debug\Tetris.exe.config
+C:\Users\Vilém\source\repos\Tetris\Tetris\bin\Debug\Tetris.exe
+C:\Users\Vilém\source\repos\Tetris\Tetris\bin\Debug\Tetris.pdb
+C:\Users\Vilém\source\repos\Tetris\Tetris\obj\Debug\Tetris.csprojAssemblyReference.cache
+C:\Users\Vilém\source\repos\Tetris\Tetris\obj\Debug\Tetris.form_game.resources
+C:\Users\Vilém\source\repos\Tetris\Tetris\obj\Debug\Tetris.Properties.Resources.resources
+C:\Users\Vilém\source\repos\Tetris\Tetris\obj\Debug\Tetris.csproj.GenerateResource.cache
+C:\Users\Vilém\source\repos\Tetris\Tetris\obj\Debug\Tetris.csproj.CoreCompileInputs.cache
+C:\Users\Vilém\source\repos\Tetris\Tetris\obj\Debug\Tetris.exe
+C:\Users\Vilém\source\repos\Tetris\Tetris\obj\Debug\Tetris.pdb

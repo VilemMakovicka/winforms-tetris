@@ -3,7 +3,7 @@
 /// </summary>
 public class ScreenItem {
     Vector2Int size;
-    protected Dictionary<Vector2Int, string> content;
+    protected Dictionary<Vector2Int, string?> content;
     protected List<(ScreenItem item, int yPosition)> contentModifiers;
     public ScreenItem(Vector2Int size){
         this.size = size;

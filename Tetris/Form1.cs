@@ -20,19 +20,16 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Diagnostics;
 
-namespace Tetris
-{
-    public partial class form_game : Form
-    {
-        public form_game()
-        {
+namespace Tetris {
+    public partial class form_game : Form {
+        public form_game() {
             InitializeComponent();
         }
 
         // [sloupec] [řádek] herní mapa jen s již položenými poly
-        public int[][] gameMap;
+        public int[,] gameMap;
         // [sloupec] [řádek] herní mapa jen s hráčovým objektem
-        public int[][] playerMap;
+        public int[,] playerMap;
 
         // velikost mapy
         public Point gameSize = new Point(10, 20);
@@ -42,49 +39,24 @@ namespace Tetris
         Point rectangleSize;
         Brush rectangleBrush;
 
-        Point PlayerPoint = new Point(5, 0);
+        Point PlayerPosition = new Point(5, 0);
         int Tetromino_id, Tetromino_rotation;
         int Tetromino_Left, Tetromino_Right, Tetromino_Bottom;
         int gameInterval;
 
         int Tetromino_next;
-        int Tetromino_hold;
 
         bool isTouching = false;
         bool Speedup = false;
 
-        public int Score = 0, Lines = 0, Level = 0;
+        public int Score = 0, lines = 0, level = 0;
 
         //Onload
-        private void form_game_Load(object sender, EventArgs e)
-        {
+        private void form_game_Load(object sender, EventArgs e) {
             rectangleSize = new Point(pb_viewport.Size.Width / gameSize.X, pb_viewport.Size.Height / gameSize.Y);
-            gameMap = new int[10][]{
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20]
-            };
-            playerMap = new int[10][]{
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20],
-                new int[20]
-            };
-            objectTypes = new int[8][][][]
-            {
+            gameMap = new int[10, 20];
+            playerMap = new int[10, 20];
+            objectTypes = new int[8][][][] {
                 //I
                 new int[4][][]{
                     new int[4][]{
@@ -275,13 +247,16 @@ namespace Tetris
                     }
                 },
                 //empty
-                new int[1][][]{
-                    new int[4][]{
-                    new int[4] { 0, 0, 0, 0},
-                    new int[4] { 0, 0, 0, 0},
-                    new int[4] { 0, 0, 0, 0},
-                    new int[4] { 0, 0, 0, 0}
+                new int[1][][] {
+                    new int[4][] {
+                        new int[4] { 0, 0, 0, 0},
+                        new int[4] { 0, 0, 0, 0},
+                        new int[4] { 0, 0, 0, 0},
+                        new int[4] { 0, 0, 0, 0}
+                    }
+                }
             };
+
             Random random = new Random();
             Tetromino_id = random.Next(0, 6);
             Tetromino_next = random.Next(0, 6);
@@ -293,117 +268,90 @@ namespace Tetris
             this.FormBorderStyle = FormBorderStyle.FixedToolWindow;
         }
         //Updaters
-        private void timer_main_Tick(object sender, EventArgs e)
-        {
+        private void timer_main_Tick(object sender, EventArgs e) {
             game_lineChecker();
 
             Refresh();
             textUpdate();
 
-            if (Level < 9)
-            {
-                if (Lines >= (Level + 1) * 10)
-                {
-                    Lines = 0;
-                    Level++;
+            if (level < 9) {
+                if (lines >= (level + 1) * 10) {
+                    lines = 0;
+                    level++;
                 }
             }
-            else if (Level < 16)
-            {
-                if (Lines >= 100)
-                {
-                    Lines = 0;
-                    Level++;
+            else if (level < 16) {
+                if (lines >= 100) {
+                    lines = 0;
+                    level++;
                 }
             }
-            else if (Level < 26)
-            {
-                if (Lines >= (Level + (Level - 15)) * 10)
-                {
-                    Lines = 0;
-                    Level++;
+            else if (level < 26) {
+                if (lines >= (level + (level - 15)) * 10) {
+                    lines = 0;
+                    level++;
                 }
             }
-            else
-            {
-                if (Lines >= 200)
-                {
-                    Lines = 0;
-                    Level++;
+            else {
+                if (lines >= 200) {
+                    lines = 0;
+                    level++;
                 }
             }
         }
-        private void timer_automatic_Tick(object sender, EventArgs e)
-        {
-            if (!Speedup)
-            {
+        private void timer_automatic_Tick(object sender, EventArgs e) {
+            if (!Speedup) {
                 game_objectDrop();
-                if (PlayerPoint.Y != 20 - Tetromino_Bottom)
-                {
+                if (PlayerPosition.Y != 20 - Tetromino_Bottom) {
                     playerGridWhiten();
-                    PlayerPoint.Y++;
+                    PlayerPosition.Y++;
                 }
             }
         }
-        private void timer_automaticFast_Tick(object sender, EventArgs e)
-        {
-            if (Speedup)
-            {
+        private void timer_automaticFast_Tick(object sender, EventArgs e) {
+            if (Speedup)  {
                 game_objectDrop();
-                if (PlayerPoint.Y != 20 - Tetromino_Bottom)
-                {
+                if (PlayerPosition.Y != 20 - Tetromino_Bottom) {
                     playerGridWhiten();
-                    PlayerPoint.Y++;
+                    PlayerPosition.Y++;
                 }
             }
         }
 
         //Input
-        private void form_game_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode == Keys.Left)
-            {
+        private void form_game_KeyDown(object sender, KeyEventArgs e) {
+            if (e.KeyCode == Keys.Left) {
                 bool isTouching = false;
 
-                for (int i = 0 + Tetromino_Right; i < 4 - Tetromino_Right; i++)
-                {
-                    for (int l = 0; l < 4 - Tetromino_Bottom; l++)
-                    {
-                        if (PlayerPoint.X > 1 + Tetromino_Left)
-                        {
-                            if (playerMap[PlayerPoint.X + i][PlayerPoint.Y + l] != 0)
-                            {
-                                if (gameMap[PlayerPoint.X + i - 1][PlayerPoint.Y + l] != 0)
-                                {
+                for (int i = 0 + Tetromino_Right; i < 4 - Tetromino_Right; i++) {
+                    for (int l = 0; l < 4 - Tetromino_Bottom; l++) {
+                        if (PlayerPosition.X > 1 + Tetromino_Left) {
+                            if (playerMap[PlayerPosition.X + i,PlayerPosition.Y + l] != 0) {
+                                if (gameMap[PlayerPosition.X + i - 1, PlayerPosition.Y + l] != 0) {
                                     isTouching = true;
                                 }
                             }
                         }
                     }
                 }
-                if (PlayerPoint.X > 0 - Tetromino_Left && isTouching == false)
-                {
+                if (PlayerPosition.X > 0 - Tetromino_Left && isTouching == false) {
                     playerGridWhiten();
-                    PlayerPoint.X -= 1;
+                    PlayerPosition.X -= 1;
                 }
             }
-            else if (e.KeyCode == Keys.Right)
-            {
-                if (PlayerPoint.X < 9 - (3 - Tetromino_Right))
-                {
+            else if (e.KeyCode == Keys.Right) {
+                if (PlayerPosition.X < 9 - (3 - Tetromino_Right)) {
                     playerGridWhiten();
-                    PlayerPoint.X += 1;
+                    PlayerPosition.X += 1;
                 }
             }
-            else if (e.KeyCode == Keys.Up)
-            {
-                if (PlayerPoint.X > 10 - (4 - TetrominoPadding_Right(Tetromino_id, NextRotation(Tetromino_rotation))))
-                {
-                    PlayerPoint.X = 10-(4-TetrominoPadding_Right(Tetromino_id, NextRotation(Tetromino_rotation)));
+            else if (e.KeyCode == Keys.Up) {
+                if (PlayerPosition.X > 10 - (4 - TetrominoPadding_Right(Tetromino_id, NextRotation(Tetromino_rotation)))) {
+                    PlayerPosition.X = 10 - (4 - TetrominoPadding_Right(Tetromino_id, NextRotation(Tetromino_rotation)));
                 }
-                if (PlayerPoint.X < 0 - TetrominoPadding_left(Tetromino_id, NextRotation(Tetromino_rotation)))
-                {
-                    PlayerPoint.X = 0 - TetrominoPadding_left(Tetromino_id, NextRotation(Tetromino_rotation));
+
+                if (PlayerPosition.X < 0 - TetrominoPadding_left(Tetromino_id, NextRotation(Tetromino_rotation))) {
+                    PlayerPosition.X = 0 - TetrominoPadding_left(Tetromino_id, NextRotation(Tetromino_rotation));
                 }
 
                 Tetromino_rotation = NextRotation(Tetromino_rotation);
@@ -415,102 +363,70 @@ namespace Tetris
 
                 playerGridWhiten();
             }
-            else if (e.KeyCode == Keys.Down)
-            {
+            else if (e.KeyCode == Keys.Down) {
                 Speedup = true;
             }
         }
-        private void form_game_KeyUp(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode == Keys.Down)
-            {
+        private void form_game_KeyUp(object sender, KeyEventArgs e) {
+            if (e.KeyCode == Keys.Down) {
                 Speedup = false;
             }
         }
 
         //gameDraw
-        private void pb_viewport_Paint(object sender, PaintEventArgs e)
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                for (int l = 0; l < 4; l++)
-                {
-                    if (objectTypes[Tetromino_id][Tetromino_rotation][l][i] != 0)
-                    {
-                        playerMap[l + PlayerPoint.X][i + PlayerPoint.Y] = objectTypes[Tetromino_id][Tetromino_rotation][l][i];
+        private void pb_viewport_Paint(object sender, PaintEventArgs e) {
+            for (int i = 0; i < 4; i++) {
+                for (int l = 0; l < 4; l++) {
+                    if (objectTypes[Tetromino_id][Tetromino_rotation][l][i] != 0) {
+                        playerMap[l + PlayerPosition.X,i + PlayerPosition.Y] = objectTypes[Tetromino_id][Tetromino_rotation][l][i];
                     }
                 }
             }
 
-            for (int i = 0; i < gameSize.Y; i++)
-            {
-                for (int l = 0; l < gameSize.X; l++)
-                {
-                    switch (gameMap[l][i] + playerMap[l][i])
-                    {
-                        case 1:
-                            rectangleBrush = Brushes.Cyan;
-                            break;
-                        case 2:
-                            rectangleBrush = Brushes.Blue;
-                            break;
-                        case 3:
-                            rectangleBrush = Brushes.Orange;
-                            break;
-                        case 4:
-                            rectangleBrush = Brushes.Yellow;
-                            break;
-                        case 5:
-                            rectangleBrush = Brushes.Green;
-                            break;
-                        case 6:
-                            rectangleBrush = Brushes.Purple;
-                            break;
-                        case 7:
-                            rectangleBrush = Brushes.Red;
-                            break;
-                        default:
-                            rectangleBrush = Brushes.White;
-                            break;
-                    }
-                    e.Graphics.FillRectangle(rectangleBrush, l * rectangleSize.X + 1, i * rectangleSize.Y + 1, rectangleSize.X - 2, rectangleSize.Y - 2);
+            for (int i = 0; i < gameSize.Y; i++) {
+                for (int l = 0; l < gameSize.X; l++) {
+                    rectangleBrush = (gameMap[l, i] + playerMap[l, i]) switch {
+                        1 => Brushes.Cyan,
+                        2 => Brushes.Blue,
+                        3 => Brushes.Orange,
+                        4 => Brushes.Yellow,
+                        5 => Brushes.Green,
+                        6 => Brushes.Purple,
+                        7 => Brushes.Red,
+                        _ => Brushes.White,
+                    };
+
+                    e.Graphics.FillRectangle(
+                        rectangleBrush, 
+                        l * rectangleSize.X + 1, 
+                        i * rectangleSize.Y + 1, 
+                        rectangleSize.X - 2, 
+                        rectangleSize.Y - 2
+                        );
                 }
             }
         }
-        private void pb_active_Paint(object sender, PaintEventArgs e)
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                for (int l = 0; l < 4; l++)
-                {
-                    switch (objectTypes[Tetromino_id][Tetromino_rotation][l][i])
-                    {
-                        case 1:
-                            rectangleBrush = Brushes.Cyan;
-                            break;
-                        case 2:
-                            rectangleBrush = Brushes.Blue;
-                            break;
-                        case 3:
-                            rectangleBrush = Brushes.Orange;
-                            break;
-                        case 4:
-                            rectangleBrush = Brushes.Yellow;
-                            break;
-                        case 5:
-                            rectangleBrush = Brushes.Green;
-                            break;
-                        case 6:
-                            rectangleBrush = Brushes.Purple;
-                            break;
-                        case 7:
-                            rectangleBrush = Brushes.Red;
-                            break;
-                        default:
-                            rectangleBrush = Brushes.White;
-                            break;
-                    }
-                    e.Graphics.FillRectangle(rectangleBrush, l * rectangleSize.X + 1, i * rectangleSize.Y + 1, rectangleSize.X - 2, rectangleSize.Y - 2);
+        private void pb_active_Paint(object sender, PaintEventArgs e) {
+            for (int i = 0; i < 4; i++) {
+                for (int l = 0; l < 4; l++) {
+                    rectangleBrush = objectTypes[Tetromino_id][Tetromino_rotation][l][i] switch {
+                        1 => Brushes.Cyan,
+                        2 => Brushes.Blue,
+                        3 => Brushes.Orange,
+                        4 => Brushes.Yellow,
+                        5 => Brushes.Green,
+                        6 => Brushes.Purple,
+                        7 => Brushes.Red,
+                        _ => Brushes.White,
+                    };
+
+                    e.Graphics.FillRectangle(
+                        rectangleBrush, 
+                        l * rectangleSize.X + 1, 
+                        i * rectangleSize.Y + 1, 
+                        rectangleSize.X - 2, 
+                        rectangleSize.Y - 2
+                        );
                 }
             }
         }
@@ -521,58 +437,43 @@ namespace Tetris
         }  //inactive
 
         //OnObjectDrop
-        private void game_objectDrop()
-        {
-            if(PlayerPoint.Y >= 20-4+Tetromino_Bottom)
-            {
-                for(int i = 0; i < 10; i++)
-                {
-                    for(int l = 0; l < 20; l++)
-                    {
-                        if(playerMap[i][l] != 0)
-                        {
-                            gameMap[i][l] = playerMap[i][l];
+        private void game_objectDrop() {
+            if(PlayerPosition.Y >= 20-4+Tetromino_Bottom) {
+                for(int i = 0; i < 10; i++) {
+                    for(int l = 0; l < 20; l++) {
+                        if(playerMap[i,l] != 0) {
+                            gameMap[i,l] = playerMap[i,l];
                         }
                     }
                 }
                 game_newTetromino();
             }
-            else
-            {
-                for (int i = 0; i < 4 - Tetromino_Left; i++)
-                {
-                    for (int l = 0; l < 4 - Tetromino_Bottom; l++)
-                    {
-                        if (PlayerPoint.X < 5 && /*PlayerPoint.X > 0 - Tetromino_Left &&*/ PlayerPoint.Y < 20 - (4 - Tetromino_Bottom))
-                        {
-                            if (Tetromino_Left > 0)
-                            {
-                                if (playerMap[PlayerPoint.X + i + Tetromino_Left][PlayerPoint.Y + l] != 0)
-                                {
-                                    if (gameMap[PlayerPoint.X + i + Tetromino_Left][PlayerPoint.Y + l + 1] != 0)
-                                    {
+            else {
+                for (int i = 0; i < 4 - Tetromino_Left; i++) {
+                    for (int l = 0; l < 4 - Tetromino_Bottom; l++) {
+                        if (PlayerPosition.X < 5 &&  PlayerPosition.Y < 20 - (4 - Tetromino_Bottom)) {
+                            if (Tetromino_Left > 0) {
+                                if (playerMap[PlayerPosition.X + i + Tetromino_Left, PlayerPosition.Y + l] != 0) {
+                                    if (gameMap[PlayerPosition.X + i + Tetromino_Left, PlayerPosition.Y + l + 1] != 0)  {
                                         isTouching = true;
                                     }
                                 }
                             }
-                            else
-                            {
-                                if (playerMap[PlayerPoint.X + i][PlayerPoint.Y + l] != 0)
-                                {
-                                    if (gameMap[PlayerPoint.X + i][PlayerPoint.Y + l + 1] != 0)
-                                    {
+                            else {
+                                if (playerMap[PlayerPosition.X + i,PlayerPosition.Y + l] != 0) {
+                                    if (gameMap[PlayerPosition.X + i,PlayerPosition.Y + l + 1] != 0) {
                                         isTouching = true;
                                     }
                                 }
                             }
                         }
-                        else if (PlayerPoint.X >= 5 && /*PlayerPoint.X < 10 - Tetromino_Right &&*/ PlayerPoint.Y < 20 - (4 - Tetromino_Bottom))
+                        else if (PlayerPosition.X >= 5 && /*PlayerPoint.X < 10 - Tetromino_Right &&*/ PlayerPosition.Y < 20 - (4 - Tetromino_Bottom))
                         {
                             if (Tetromino_Right > 0)
                             {
-                                if (playerMap[PlayerPoint.X + i - Tetromino_Right][PlayerPoint.Y + l] != 0)
+                                if (playerMap[PlayerPosition.X + i - Tetromino_Right,PlayerPosition.Y + l] != 0)
                                 {
-                                    if (gameMap[PlayerPoint.X + i - Tetromino_Right][PlayerPoint.Y + l + 1] != 0)
+                                    if (gameMap[PlayerPosition.X + i - Tetromino_Right,PlayerPosition.Y + l + 1] != 0)
                                     {
                                         isTouching = true;
                                     }
@@ -580,9 +481,9 @@ namespace Tetris
                             }
                             else
                             {
-                                if (playerMap[PlayerPoint.X + i][PlayerPoint.Y + l] != 0)
+                                if (playerMap[PlayerPosition.X + i,PlayerPosition.Y + l] != 0)
                                 {
-                                    if (gameMap[PlayerPoint.X + i][PlayerPoint.Y + l + 1] != 0)
+                                    if (gameMap[PlayerPosition.X + i,PlayerPosition.Y + l + 1] != 0)
                                     {
                                         isTouching = true;
                                     }
@@ -590,36 +491,31 @@ namespace Tetris
                             }
                         }
 
-                        if (objectTypes[Tetromino_id][Tetromino_rotation][i][l] != 0)
-                        {
-                            if (gameMap[PlayerPoint.X + i][PlayerPoint.Y + l + 1] != 0)
-                            {
+                        if (objectTypes[Tetromino_id][Tetromino_rotation][i][l] != 0) {
+                            if (gameMap[PlayerPosition.X + i,PlayerPosition.Y + l + 1] != 0) {
                                 isTouching = true;
                             }
                         }
                     }
                 }
 
-                if (isTouching)
-                {
+                if (isTouching) {
                     Debug.WriteLine($"{DateTime.Now} playerobject is touching");
-                    if (PlayerPoint.Y < 2)
-                    {
+                    if (PlayerPosition.Y < 2) {
                         scoreReset();
                         playerGridWhiten();
                         gameGridWhiten();
                         isTouching = false;
                         Debug.WriteLine($"{DateTime.Now} playerobject is no longer touching");
                     }
-                    else
-                    {
+                    else {
                         for (int i = 0; i < 10; i++)
                         {
                             for (int l = 0; l < 20; l++)
                             {
-                                if (playerMap[i][l] != 0)
+                                if (playerMap[i,l] != 0)
                                 {
-                                    gameMap[i][l] = playerMap[i][l];
+                                    gameMap[i,l] = playerMap[i,l];
                                 }
                             }
                         }
@@ -631,15 +527,13 @@ namespace Tetris
             }
         }
 
-        private void game_newTetromino()
-        {
-            PlayerPoint = new Point(4 - (4 - TetrominoPadding_left(Tetromino_next, 1) - TetrominoPadding_Right(Tetromino_next, 1))/2, 0);
+        private void game_newTetromino() {
+            PlayerPosition = new Point(4 - (4 - TetrominoPadding_left(Tetromino_next, 1) - TetrominoPadding_Right(Tetromino_next, 1))/2, 0);
             Random random = new Random();
             Tetromino_rotation = 1;
             Tetromino_id = Tetromino_next;
             Tetromino_next = random.Next(0, 6);
-            while (Tetromino_next == Tetromino_id)
-            {
+            while (Tetromino_next == Tetromino_id) {
                 Tetromino_next = random.Next(0, 6);
             }
 
@@ -652,87 +546,66 @@ namespace Tetris
         private void scoreReset()
         {
             Score = 0;
-            Lines = 0;
+            lines = 0;
 
             Debug.WriteLine($"{DateTime.Now} - score reset");
         }
-        private void textUpdate()
-        {
+
+        private void textUpdate() {
             lbl_Score.Text = "";
-            for (int i = 0; i < 6 - Score.ToString().Length; i++)
-            {
+            for (int i = 0; i < 6 - Score.ToString().Length; i++) {
                 lbl_Score.Text += "0";
             }
             lbl_Score.Text += $"{Score}";
 
             //aktualizování textu řady
             lbl_Lines.Text = "";
-            for (int i = 0; i < 3 - Lines.ToString().Length; i++)
-            {
+            for (int i = 0; i < 3 - lines.ToString().Length; i++) {
                 lbl_Lines.Text += "0";
             }
-            lbl_Lines.Text += $"{Lines}";
+            lbl_Lines.Text += $"{lines}";
 
         }
 
         //unused void for debugging
-        void DrawPlayerGrid(PaintEventArgs e)
-        {
-            for (int i = 0; i < gameSize.Y; i++)
-            {
-                for (int l = 0; l < gameSize.X; l++)
-                {
-                    switch (playerMap[l][i])
-                    {
-                        case 1:
-                            rectangleBrush = Brushes.Cyan;
-                            break;
-                        case 2:
-                            rectangleBrush = Brushes.Blue;
-                            break;
-                        case 3:
-                            rectangleBrush = Brushes.Orange;
-                            break;
-                        case 4:
-                            rectangleBrush = Brushes.Yellow;
-                            break;
-                        case 5:
-                            rectangleBrush = Brushes.Green;
-                            break;
-                        case 6:
-                            rectangleBrush = Brushes.Purple;
-                            break;
-                        case 7:
-                            rectangleBrush = Brushes.Red;
-                            break;
-                        default:
-                            rectangleBrush = Brushes.White;
-                            break;
-                    }
-                    e.Graphics.FillRectangle(rectangleBrush, l * rectangleSize.X + 1, i * rectangleSize.Y + 1, rectangleSize.X - 2, rectangleSize.Y - 2);
+        void DrawPlayerGrid(PaintEventArgs e) {
+            for (int i = 0; i < gameSize.Y; i++) {
+                for (int l = 0; l < gameSize.X; l++) {
+                    rectangleBrush = playerMap[l, i] switch {
+                        1 => Brushes.Cyan,
+                        2 => Brushes.Blue,
+                        3 => Brushes.Orange,
+                        4 => Brushes.Yellow,
+                        5 => Brushes.Green,
+                        6 => Brushes.Purple,
+                        7 => Brushes.Red,
+                        _ => Brushes.White,
+                    };
+
+                    e.Graphics.FillRectangle(
+                        rectangleBrush, 
+                        l * rectangleSize.X + 1, 
+                        i * rectangleSize.Y + 1, 
+                        rectangleSize.X - 2, 
+                        rectangleSize.Y - 2
+                        );
                 }
             }
         }
 
         //gridWhiten
-        private void playerGridWhiten()
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                for (int l = 0; l < 20; l++)
-                {
-                    playerMap[i][l] = 0;
+        private void playerGridWhiten() {
+            for (int i = 0; i < 10; i++) {
+                for (int l = 0; l < 20; l++) {
+                    playerMap[i,l] = 0;
                 }
             }
         }
 
-        private void gameGridWhiten()
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                for (int l = 0; l < 20; l++)
-                {
-                    gameMap[i][l] = 0;
+        private void gameGridWhiten() {
+            for (int i = 0; i < 10; i++) {
+                for (int l = 0; l < 20; l++) {
+                    gameMap[i,l] = 0;
                 }
             }
         }
@@ -749,7 +622,7 @@ namespace Tetris
 
                 for (int l = 0; l < 10; l++)
                 {
-                    if(gameMap[l][i] != 0)
+                    if(gameMap[l,i] != 0)
                     {
                         FullCellsAmount++;
                     }
@@ -763,82 +636,62 @@ namespace Tetris
                 else if (FullCellsAmount > 0 && i != 19)
                 {
                     bool canAdd = true;
-                    for (int s = 0; s < 10; s++)
-                    {
-                        if (gameMap[s][i+1] != 0)
-                        {
+
+                    for (int s = 0; s < 10; s++) {
+                        if (gameMap[s,i+1] != 0) {
                             canAdd = false;
                         }
                     }
-                    if (canAdd)
-                    {
+
+                    if (canAdd) {
                         ToMoveList.Add(i);
                         FullCellsAmount = 0;
                     }
                 }
             }
 
-            if(ToEraseList.Count > 0)
-            {
-                Score += (100 + (100 * ToEraseList.Count)) * (Level + 1);
-                for(int i = 0; i < ToEraseList.Count; i++)
-                {
+            if(ToEraseList.Count > 0) {
+                Score += (100 + (100 * ToEraseList.Count)) * (level + 1);
+                for(int i = 0; i < ToEraseList.Count; i++) {
                     game_lineRemover(ToEraseList[i]);
                 }
-                Lines++;
+                lines++;
                 ToEraseList.Clear();
             }
-            if(ToMoveList.Count > 0)
-            {
-                for (int i = 0; i < ToMoveList.Count; i++)
-                {
+            if(ToMoveList.Count > 0) {
+                for (int i = 0; i < ToMoveList.Count; i++) {
                     game_lineRespositioner(ToMoveList[i]);
                 }
                 ToMoveList.Clear();
             }
         }
-        private void game_lineRemover(int Line)
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                gameMap[i][Line] = 0;
+        private void game_lineRemover(int line) {
+            for (int i = 0; i < 10; i++) {
+                gameMap[i, line] = 0;
             }
         }
 
-        private void pb_next_Paint(object sender, PaintEventArgs e)
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                for (int l = 0; l < 4; l++)
-                {
-                    switch (objectTypes[Tetromino_next][1][l][i])
-                    {
-                        case 1:
-                            rectangleBrush = Brushes.Cyan;
-                            break;
-                        case 2:
-                            rectangleBrush = Brushes.Blue;
-                            break;
-                        case 3:
-                            rectangleBrush = Brushes.Orange;
-                            break;
-                        case 4:
-                            rectangleBrush = Brushes.Yellow;
-                            break;
-                        case 5:
-                            rectangleBrush = Brushes.Green;
-                            break;
-                        case 6:
-                            rectangleBrush = Brushes.Purple;
-                            break;
-                        case 7:
-                            rectangleBrush = Brushes.Red;
-                            break;
-                        default:
-                            rectangleBrush = Brushes.White;
-                            break;
-                    }
-                    e.Graphics.FillRectangle(rectangleBrush, l * rectangleSize.X + 1, i * rectangleSize.Y + 1, rectangleSize.X - 2, rectangleSize.Y - 2);
+        private void pb_next_Paint(object sender, PaintEventArgs e) {
+            for (int i = 0; i < 4; i++) {
+                for (int l = 0; l < 4; l++) {
+                    rectangleBrush = objectTypes[Tetromino_next][1][l][i] switch {
+                        1 => Brushes.Cyan,
+                        2 => Brushes.Blue,
+                        3 => Brushes.Orange,
+                        4 => Brushes.Yellow,
+                        5 => Brushes.Green,
+                        6 => Brushes.Purple,
+                        7 => Brushes.Red,
+                        _ => Brushes.White,
+                    };
+
+                    e.Graphics.FillRectangle(
+                        rectangleBrush, 
+                        l * rectangleSize.X + 1, 
+                        i * rectangleSize.Y + 1, 
+                        rectangleSize.X - 2, 
+                        rectangleSize.Y - 2
+                        );
                 }
             }
         }
@@ -848,9 +701,9 @@ namespace Tetris
             for (int i = 0; i < 10; i++)
             {
                 int toMove;
-                toMove = gameMap[i][Line];
-                gameMap[i][Line + 1] = toMove;
-                gameMap[i][Line] = 0;
+                toMove = gameMap[i,Line];
+                gameMap[i,Line + 1] = toMove;
+                gameMap[i,Line] = 0;
             }
         }
 
@@ -934,17 +787,15 @@ namespace Tetris
                 {
                     if (colls <= s)
                     {
-                        if (objectTypes[id][rotation][s][r] == 0)
-                        {
+                        if (objectTypes[id][rotation][s][r] == 0) {
                             colls++;
                         }
-                        else
-                        {
+                        else {
                             colls = 0;
                             r = 0;
                         }
-                        if (colls > 3)
-                        {
+
+                        if (colls > 3) {
                             amount++;
                             colls = 0;
                         }

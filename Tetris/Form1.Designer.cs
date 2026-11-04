@@ -1,8 +1,5 @@
-﻿
-namespace Tetris
-{
-    partial class form_game
-    {
+﻿namespace Tetris {
+    partial class form_game {
         /// <summary>
         /// Vyžaduje se proměnná návrháře.
         /// </summary>
@@ -12,10 +9,8 @@ namespace Tetris
         /// Uvolněte všechny používané prostředky.
         /// </summary>
         /// <param name="disposing">hodnota true, když by se měl spravovaný prostředek odstranit; jinak false.</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing && (components != null))
-            {
+        protected override void Dispose(bool disposing) {
+            if (disposing && (components != null)) {
                 components.Dispose();
             }
             base.Dispose(disposing);
